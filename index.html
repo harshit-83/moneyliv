@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNDMyODI4NjQwODM2MTc5MDQ4MyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzBkOWRlZjZlMmUwNzFkNmJfaW5kZXguaHRtbC00OTcifSwiZXhwIjoxNzk2NDc4NTQxLCJpYXQiOjE3OTY0NzQ5NDEsImFsZyI6IlJTMjU2In0.MpYPbh4GJFxAqTs0O1saFtbAUZfzye7IP3R3SZDaUhbkZ4yzj8oG0jXvdBHOrUb3qesTmSxKbDJ5xL4puPdGMiiJr4CnVZWL54E6q-r84cLLuShTvtK2jjp7XBMpDVrVMFru1SFm8K9DABFCdlQQu1MZZrWGjVsx7XyiR-tiT79xuvUOliSYLtjMb4q3fmO9xrShAljG4LTVZClBs9vjTc2QRlnoCQS8PzYga89OvKLi8HVcK4VjTM1206zu_o92Qd5K0ywsI9bo94FZHZ4lGQdpmFMCNMXK0Q76MXHuvJrDALGmU7ydr0T8PTFMfWDWANvOPwyDC0L0eeF6wv-u9A","c_0d9def6e2e071d6b_index.html-497")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinPlay Strategy Hub | Virtual Economy &amp; Tycoon Game Mechanics</title>
+    <meta name="description" content="Master virtual economies, business simulation games, and financial literacy strategy. Play our interactive Startup Tycoon simulator and read in-depth strategy guides.">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="FinPlay Editorial Team">
+
+    <!-- ===================================================================== -->
+    <!-- GOOGLE ADSENSE SCRIPT PLACEHOLDER                                     -->
+    <!-- Replace ca-pub-XXXXXXXXXXXXXXXX with your actual Publisher ID below   -->
+    <!-- ===================================================================== -->
+    <!--
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+     crossorigin="anonymous"></script>
+    -->
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom subtle scrollbars and ad slot styling */
+        .ad-slot-pattern {
+            background-image: radial-gradient(rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        .dark .ad-slot-pattern {
+            background-image: radial-gradient(rgba(71, 85, 105, 0.3) 1px, transparent 1px);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        }
+        .btn-glow {
+            animation: pulseGlow 2.5s infinite;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, -apple-system, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sticky{position:sticky}.top-0{top:0px}.z-40{z-index:40}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.ml-2{margin-left:0.5rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mb-1\.5{margin-bottom:0.375rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-16{height:4rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.max-h-52{max-height:13rem}.min-h-\[100px\]{min-height:100px}.min-h-\[120px\]{min-height:120px}.min-h-screen{min-height:100vh}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-6xl{max-width:72rem}.max-w-none{max-width:none}.shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-8{gap:2rem}.space-x-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.375rem * var(--tw-space-x-reverse));margin-left:calc(0.375rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.625rem * var(--tw-space-x-reverse));margin-left:calc(0.625rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-3 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.75rem * var(--tw-space-x-reverse));margin-left:calc(0.75rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-6 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1.5rem * var(--tw-space-x-reverse));margin-left:calc(1.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-10 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2.5rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.scroll-smooth{scroll-behavior:smooth}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-800{--tw-border-opacity:1;border-color:rgb(6 95 70 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/70{background-color:rgb(255 251 235 / 0.7)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/70{background-color:rgb(236 253 245 / 0.7)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-950{--tw-bg-opacity:1;background-color:rgb(2 44 34 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-50\/70{background-color:rgb(255 241 242 / 0.7)}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-50\/80{background-color:rgb(248 250 252 / 0.8)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/50{background-color:rgb(255 255 255 / 0.5)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.to-teal-700{--tw-gradient-to:#0f766e var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-4{padding-bottom:1rem}.pb-8{padding-bottom:2rem}.pl-4{padding-left:1rem}.pl-5{padding-left:1.25rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, monospace}.font-sans{font-family:Inter, system-ui, -apple-system, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-emerald-500:hover{--tw-text-opacity:1;color:rgb(16 185 129 / var(--tw-text-opacity, 1))}.hover\:text-emerald-600:hover{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-emerald-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(16 185 129 / var(--tw-ring-opacity, 1))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.dark\:border-amber-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(146 64 14 / var(--tw-border-opacity, 1))}.dark\:border-amber-800\/50:is(.dark *){border-color:rgb(146 64 14 / 0.5)}.dark\:border-emerald-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(6 95 70 / var(--tw-border-opacity, 1))}.dark\:border-emerald-800\/60:is(.dark *){border-color:rgb(6 95 70 / 0.6)}.dark\:border-emerald-900\/50:is(.dark *){border-color:rgb(6 78 59 / 0.5)}.dark\:border-rose-900\/50:is(.dark *){border-color:rgb(136 19 55 / 0.5)}.dark\:border-slate-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.dark\:border-slate-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.dark\:bg-amber-950\/30:is(.dark *){background-color:rgb(69 26 3 / 0.3)}.dark\:bg-emerald-600:is(.dark *){--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.dark\:bg-emerald-900\/50:is(.dark *){background-color:rgb(6 78 59 / 0.5)}.dark\:bg-emerald-950\/20:is(.dark *){background-color:rgb(2 44 34 / 0.2)}.dark\:bg-emerald-950\/40:is(.dark *){background-color:rgb(2 44 34 / 0.4)}.dark\:bg-emerald-950\/60:is(.dark *){background-color:rgb(2 44 34 / 0.6)}.dark\:bg-indigo-950\/60:is(.dark *){background-color:rgb(30 27 75 / 0.6)}.dark\:bg-rose-950\/20:is(.dark *){background-color:rgb(76 5 25 / 0.2)}.dark\:bg-rose-950\/60:is(.dark *){background-color:rgb(76 5 25 / 0.6)}.dark\:bg-slate-800:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-900:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-900\/50:is(.dark *){background-color:rgb(15 23 42 / 0.5)}.dark\:bg-slate-900\/90:is(.dark *){background-color:rgb(15 23 42 / 0.9)}.dark\:bg-slate-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-950\/50:is(.dark *){background-color:rgb(2 6 23 / 0.5)}.dark\:bg-amber-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(69 26 3 / var(--tw-bg-opacity, 1))}.dark\:bg-emerald-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(2 44 34 / var(--tw-bg-opacity, 1))}.dark\:bg-indigo-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 27 75 / var(--tw-bg-opacity, 1))}.dark\:bg-sky-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(8 47 73 / var(--tw-bg-opacity, 1))}.dark\:text-amber-200:is(.dark *){--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.dark\:text-amber-200\/90:is(.dark *){color:rgb(253 230 138 / 0.9)}.dark\:text-amber-300:is(.dark *){--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.dark\:text-amber-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.dark\:text-emerald-200:is(.dark *){--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.dark\:text-emerald-300:is(.dark *){--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.dark\:text-emerald-400:is(.dark *){--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.dark\:text-indigo-400:is(.dark *){--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.dark\:text-rose-300:is(.dark *){--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.dark\:text-rose-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.dark\:text-slate-200:is(.dark *){--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.dark\:text-slate-300:is(.dark *){--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.dark\:text-slate-400:is(.dark *){--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.dark\:text-slate-500:is(.dark *){--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.dark\:text-white:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.dark\:text-indigo-300:is(.dark *){--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.dark\:text-sky-300:is(.dark *){--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.dark\:hover\:bg-emerald-500:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-700:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-800:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:hover\:text-emerald-400:hover:is(.dark *){--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:space-x-3 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.75rem * var(--tw-space-x-reverse));margin-left:calc(0.75rem * calc(1 - var(--tw-space-x-reverse)))}.sm\:p-10{padding:2.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:text-right{text-align:right}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}}@media (min-width: 768px){.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:text-5xl{font-size:3rem;line-height:1}}</style></head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200 font-sans antialiased transition-colors duration-200 flex flex-col min-h-screen">
+
+    <!-- Top Notice Banner (Policy Transparency) -->
+    <div class="bg-slate-900 dark:bg-slate-900 text-slate-300 text-xs py-2 px-4 text-center border-b border-slate-800">
+        <span>Educational Strategy &amp; Simulation Portal • All in-game currency (₹) is 100% virtual for skill-building purposes.</span>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand Logo -->
+                <a href="#" onclick="switchView('home'); return false;" class="flex items-center space-x-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-extrabold text-lg shadow-sm group-hover:scale-105 transition-transform">
+                        F
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">FinPlay<span class="text-emerald-600 dark:text-emerald-400">Hub</span></span>
+                        <span class="hidden sm:inline-block ml-2 text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">Strategy Lab</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-6 text-sm font-medium">
+                    <button onclick="switchView('home')" class="nav-btn text-emerald-600 dark:text-emerald-400 font-semibold hover:text-emerald-500 transition-colors" data-target="home">Simulator &amp; Guides</button>
+                    <button onclick="scrollToSection('guides-section')" class="text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Strategy Articles</button>
+                    <button onclick="switchView('about')" class="nav-btn text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" data-target="about">About Us</button>
+                    <button onclick="switchView('privacy')" class="nav-btn text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" data-target="privacy">Privacy Policy</button>
+                    <button onclick="switchView('contact')" class="nav-btn text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" data-target="contact">Contact</button>
+                </nav>
+
+                <!-- Action Controls: Theme Toggle & Download HTML -->
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button id="download-html-btn" onclick="downloadSourceCode()" title="Download complete index.html for Netlify deployment" class="flex items-center space-x-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span class="hidden sm:inline">Download index.html</span>
+                        <span class="sm:hidden">HTML</span>
+                    </button>
+
+                    <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                        <!-- Sun Icon -->
+                        <svg id="theme-icon-light" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <!-- Moon Icon -->
+                        <svg id="theme-icon-dark" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Nav -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 pt-2 pb-4 space-y-2">
+            <button onclick="switchView('home'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded-lg text-sm font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40">Simulator &amp; Strategy Guides</button>
+            <button onclick="switchView('about'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">About Us</button>
+            <button onclick="switchView('privacy'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Privacy Policy</button>
+            <button onclick="switchView('terms'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Terms &amp; Disclaimer</button>
+            <button onclick="switchView('contact'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Contact Us</button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ================================================================= -->
+        <!-- VIEW 1: HOME (SIMULATOR + EDITORIAL GUIDES)                       -->
+        <!-- ================================================================= -->
+        <div id="view-home" class="view-section space-y-10">
+
+            <!-- Top Leaderboard Ad Slot (AdSense Ready) -->
+            <aside aria-label="Advertisement" class="w-full">
+                <div class="ad-slot-pattern border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-4 text-center flex flex-col items-center justify-center min-h-[100px] bg-white/50 dark:bg-slate-900/50">
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</span>
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Advertisement Slot (Responsive Header Banner - 728x90 / Auto)</p>
+                    <!-- Insert Google AdSense <ins class="adsbygoogle"> unit here -->
+                </div>
+            </aside>
+
+            <!-- Hero Introduction -->
+            <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="max-w-3xl">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold mb-4">
+                        <span>Interactive Economy Lab</span>
+                        <span>•</span>
+                        <span>Zero Real-Money Risk</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight mb-4">
+                        Master Virtual Economies &amp; <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-600">Capital Allocation Strategy</span>
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        Resource-management and tycoon games teach real-world principles of compounding returns, risk mitigation, and liquidity management. Test your strategic instincts in our 30-day <strong>Startup Tycoon Simulator</strong> below, then dive into our deep-dive mechanics guides.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="#simulator-box" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-3 rounded-xl text-sm shadow-sm transition-all">
+                            Play Startup Tycoon Simulator
+                        </a>
+                        <a href="#guides-section" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold px-5 py-3 rounded-xl text-sm transition-all">
+                            Read Strategy Guides (3)
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- INTERACTIVE 'STARTUP TYCOON' STRATEGY MINI-GAME               -->
+            <!-- ============================================================= -->
+            <section id="simulator-box" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+                <!-- Game Header Bar -->
+                <div class="bg-slate-900 text-white p-5 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <h2 class="text-xl font-bold tracking-tight">Startup Tycoon: 30-Day Capital Simulator</h2>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Allocate your ₹10,000 virtual seed capital across digital ventures. Balance steady cashflow against market volatility.</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="resetGame()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors">
+                            Reset Run
+                        </button>
+                        <button id="next-day-btn" onclick="advanceDay()" class="btn-glow px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-sm shadow transition-all">
+                            Simulate Next Day →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dashboard KPI Metrics -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 p-5 sm:px-8 bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200 dark:border-slate-800">
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Virtual Cash</span>
+                        <div id="stat-cash" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 font-mono">₹10,000</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Est. Daily Yield</span>
+                        <div id="stat-yield" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1 font-mono">+₹0 / day</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Timeline</span>
+                        <div id="stat-day" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1 font-mono">Day 1 / 30</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Net Worth</span>
+                        <div id="stat-networth" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1 font-mono">₹10,000</div>
+                    </div>
+                </div>
+
+                <!-- Main Game Workspace -->
+                <div class="p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Left 2 Cols: Digital Asset Portfolio -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-base text-slate-900 dark:text-white">Digital Venture Investments</h3>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Diversify to survive market dips</span>
+                        </div>
+
+                        <div id="assets-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Low Risk • Steady</span>
+                            <span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">Owned: 0</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 dark:text-white text-sm">Skill Freelancing</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Reliable active service income with rapid payback.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+                        <div class="text-xs">
+                            <span class="text-slate-400 block">Est. Yield</span>
+                            <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">+₹240/d</span>
+                        </div>
+                        <button onclick="investAsset('freelance')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-slate-900 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white cursor-pointer shadow-sm">
+                            Invest ₹1,500
+                        </button>
+                    </div>
+                </div><div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">Low-Med Risk • Ad Yield</span>
+                            <span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">Owned: 0</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 dark:text-white text-sm">Niche Content Blog</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Evergreen traffic monetization that scales steadily.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+                        <div class="text-xs">
+                            <span class="text-slate-400 block">Est. Yield</span>
+                            <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">+₹420/d</span>
+                        </div>
+                        <button onclick="investAsset('blog')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-slate-900 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white cursor-pointer shadow-sm">
+                            Invest ₹2,500
+                        </button>
+                    </div>
+                </div><div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Med-High Risk • High Margin</span>
+                            <span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">Owned: 0</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 dark:text-white text-sm">E-Commerce Store</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Strong profit bursts, sensitive to supply &amp; ad swings.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+                        <div class="text-xs">
+                            <span class="text-slate-400 block">Est. Yield</span>
+                            <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">+₹760/d</span>
+                        </div>
+                        <button onclick="investAsset('ecom')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-slate-900 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white cursor-pointer shadow-sm">
+                            Invest ₹4,000
+                        </button>
+                    </div>
+                </div><div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">High CapEx • Recurring</span>
+                            <span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">Owned: 0</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 dark:text-white text-sm">Micro-SaaS App</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">High build cost, powerful recurring subscription yield.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+                        <div class="text-xs">
+                            <span class="text-slate-400 block">Est. Yield</span>
+                            <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">+₹1,250/d</span>
+                        </div>
+                        <button onclick="investAsset('saas')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-slate-900 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white cursor-pointer shadow-sm">
+                            Invest ₹6,000
+                        </button>
+                    </div>
+                </div></div>
+                    </div>
+
+                    <!-- Right Col: Market Feed & Unlocked Strategy Insights -->
+                    <div class="space-y-6">
+                        <!-- Market Activity Log -->
+                        <div class="bg-slate-50 dark:bg-slate-950 rounded-xl p-4 border border-slate-200 dark:border-slate-800">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center justify-between">
+                                <span>Market &amp; Ledger Log</span>
+                                <span id="market-mood" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 text-[10px]">Stable Market</span>
+                            </h4>
+                            <div id="game-log" class="space-y-2.5 max-h-52 overflow-y-auto text-xs pr-1">
+                                <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
+                                    <strong>Day 1:</strong> Welcome! You have ₹10,000 in virtual capital. Invest in assets on the left, then click <em>Simulate Next Day</em>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Unlocked Strategy Insights Box -->
+                        <div class="bg-amber-50/70 dark:bg-amber-950/30 rounded-xl p-4 border border-amber-200/80 dark:border-amber-800/50">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Strategy Tip Unlocked</h4>
+                            </div>
+                            <p id="strategy-tip-text" class="text-xs text-amber-900 dark:text-amber-200/90 leading-relaxed">Liquidity Rule: Never deploy 100% of your capital on Day 1. Keeping at least 20% cash reserve lets you buy assets during market dips or absorb unexpected operational costs.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- End of 30-Day Summary Banner (Hidden until Day 30) -->
+                <div id="game-over-banner" class="hidden bg-emerald-950 text-white p-6 sm:px-8 border-t border-emerald-800">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs uppercase tracking-widest text-emerald-400 font-bold">30-Day Simulation Complete</span>
+                            <h3 id="final-rank-title" class="text-2xl font-extrabold mt-1">Portfolio Strategist</h3>
+                            <p id="final-summary-text" class="text-sm text-emerald-200 mt-1">You grew your virtual seed capital through disciplined reinvestment.</p>
+                        </div>
+                        <button onclick="resetGame()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors shrink-0">
+                            Start New 30-Day Run
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mid-Content Ad Slot (AdSense Ready) -->
+            <aside aria-label="Advertisement" class="w-full">
+                <div class="ad-slot-pattern border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-6 text-center flex flex-col items-center justify-center min-h-[120px] bg-white/50 dark:bg-slate-900/50">
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</span>
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Advertisement Slot (Responsive In-Feed / Multiplex Unit)</p>
+                </div>
+            </aside>
+
+            <!-- ============================================================= -->
+            <!-- IN-DEPTH EDITORIAL STRATEGY GUIDES (HIGH-VALUE ORIGINAL TEXT) -->
+            <!-- ============================================================= -->
+            <section id="guides-section" class="space-y-8 pt-2">
+                <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">In-Depth Game Strategy &amp; Economy Guides</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Comprehensive breakdowns of virtual resource mechanics, financial literacy games, and digital consumer safety.</p>
+                </div>
+
+                <!-- Guide 1 -->
+                <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60">Guide 01 • Game Mechanics</span>
+                        <span class="text-slate-400">•</span>
+                        <span class="text-slate-500 dark:text-slate-400">6 Min Read</span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                        Understanding Virtual Economies: Risk vs. Reward in Tycoon Games
+                    </h3>
+                    <div class="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-base text-slate-600 dark:text-slate-300 space-y-4 leading-relaxed">
+                        <p>
+                            Whether you are playing classic city builders, logistics simulators, or modern browser-based startup games, every well-designed tycoon game operates on an underlying mathematical loop known as the <strong>Faucet-and-Sink Economy</strong>. Understanding how these mechanics interact is the primary difference between stalling out mid-game and achieving exponential virtual growth.
+                        </p>
+                        <h4 class="text-base font-bold text-slate-900 dark:text-white pt-1">1. Early-Game Cashflow vs. Late-Game Scaling</h4>
+                        <p>
+                            A common strategic mistake in business simulation games is hoarding virtual currency for expensive, high-tier upgrades too early. In economic simulations, time is your scarcest resource. Low-tier assets—such as skill freelancing or basic content creation—typically feature a fast <em>payback period</em> (the number of turns or days required to recoup your initial investment). Securing predictable daily cashflow first creates the compounding engine required to absorb the high upfront costs of scalable assets like Micro-SaaS platforms.
+                        </p>
+                        <h4 class="text-base font-bold text-slate-900 dark:text-white pt-1">2. Variance, Volatility, and Liquidity Buffers</h4>
+                        <p>
+                            High-yield virtual assets almost always carry higher variance. In our Startup Tycoon simulator above, an E-Commerce storefront can generate substantial daily margins during peak demand cycles, yet suffer sudden supply-chain dips. Experienced strategy players apply the <strong>80/20 Allocation Rule</strong>: deploy up to 80% of capital into diversified revenue-producing assets while holding 20% in liquid cash reserves to weather downturns without being forced to halt operations.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Guide 2 -->
+                <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                        <span class="px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/60">Guide 02 • Educational Recommendations</span>
+                        <span class="text-slate-400">•</span>
+                        <span class="text-slate-500 dark:text-slate-400">7 Min Read</span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                        Top 5 Free Financial Literacy &amp; Business Simulation Games to Sharpen Money Skills
+                    </h3>
+                    <div class="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-base text-slate-600 dark:text-slate-300 space-y-4 leading-relaxed">
+                        <p>
+                            Interactive simulations allow learners to experience the consequences of debt, inflation, opportunity cost, and market competition in a zero-risk sandbox. Below are five acclaimed, legitimate educational games built by universities, non-profits, and indie educators to sharpen real-world financial decision-making:
+                        </p>
+                        <ul class="space-y-3 list-disc pl-5">
+                            <li>
+                                <strong class="text-slate-900 dark:text-white">1. Spent (Urban Ministries of Durham):</strong> A stark, thought-provoking interactive browser simulation that challenges players to survive a 30-day month on a tight budget while navigating unexpected emergencies, healthcare choices, and trade-offs.
+                            </li>
+                            <li>
+                                <strong class="text-slate-900 dark:text-white">2. The Uber Game (Financial Times):</strong> An interactive news-game built from real-world driver interviews that teaches players about gig-economy unit economics, vehicle depreciation, fixed vs. variable expenses, and revenue targets.
+                            </li>
+                            <li>
+                                <strong class="text-slate-900 dark:text-white">3. Virtonomics (Business Simulation):</strong> A deep multiplayer economic strategy platform where players build supply chains, manage human resources, research market demand, and compete in realistic virtual industries.
+                            </li>
+                            <li>
+                                <strong class="text-slate-900 dark:text-white">4. Timeflow (Business &amp; Personal Finance):</strong> Inspired by classic cashflow board games, Timeflow trains players to balance time allocation, education, side-hustle investments, and passive income streams against lifestyle inflation.
+                            </li>
+                            <li>
+                                <strong class="text-slate-900 dark:text-white">5. Chair the Fed (Federal Reserve Bank of San Francisco):</strong> A macroeconomics simulation putting you in the seat of monetary policymakers, demonstrating how interest rate adjustments influence unemployment and inflation.
+                            </li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- Guide 3 (Consumer Protection - Strong AdSense Value) -->
+                <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                        <span class="px-2.5 py-1 rounded-md bg-rose-50 dark:bg-rose-950/60">Guide 03 • Consumer Protection</span>
+                        <span class="text-slate-400">•</span>
+                        <span class="text-slate-500 dark:text-slate-400">5 Min Read</span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                        How to Spot Fake Earning Games vs. Legitimate Skill-Based Platforms
+                    </h3>
+                    <div class="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-base text-slate-600 dark:text-slate-300 space-y-4 leading-relaxed">
+                        <p>
+                            As mobile and browser gaming have grown globally, a wave of misleading apps has emerged claiming players can "earn effortless thousands just by tapping a screen." Protecting yourself—and understanding how digital monetization actually works—starts with recognizing fundamental economic red flags.
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                            <div class="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50">
+                                <h4 class="font-bold text-rose-800 dark:text-rose-300 text-sm mb-2">Red Flags of Deceptive Apps</h4>
+                                <ul class="text-xs space-y-2 text-slate-700 dark:text-slate-300 list-disc pl-4">
+                                    <li><strong>Impossible Payout Math:</strong> An app showing a few banner ads generates fractions of a rupee per view; it cannot mathematically pay out ₹5,000 for 10 minutes of casual tapping.</li>
+                                    <li><strong>Moving Withdrawal Thresholds:</strong> Rewards accumulate rapidly until you reach 98% of the minimum cash-out threshold, at which point rewards drop to 0.001% or tasks freeze indefinitely.</li>
+                                    <li><strong>Pay-to-Withdraw Fees:</strong> Legitimate platforms never ask users to pay a "tax," "verification fee," or "VIP unlock fee" to withdraw earned balances.</li>
+                                </ul>
+                            </div>
+                            <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50">
+                                <h4 class="font-bold text-emerald-800 dark:text-emerald-300 text-sm mb-2">Hallmarks of Legitimate Platforms</h4>
+                                <ul class="text-xs space-y-2 text-slate-700 dark:text-slate-300 list-disc pl-4">
+                                    <li><strong>Transparent Business Model:</strong> Clear disclosures stating whether currency is purely virtual (for entertainment/education) or backed by transparent tournament entry pools.</li>
+                                    <li><strong>Published Odds &amp; Rules:</strong> Clear Terms of Service, verifiable company registration details, and responsive customer support channels.</li>
+                                    <li><strong>Focus on Skill &amp; Learning:</strong> Genuine strategy and financial literacy games emphasize cognitive mastery, resource planning, and simulation accuracy rather than "get-rich-quick" promises.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Bottom Responsive Ad Slot (AdSense Ready) -->
+            <aside aria-label="Advertisement" class="w-full">
+                <div class="ad-slot-pattern border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-5 text-center flex flex-col items-center justify-center min-h-[100px] bg-white/50 dark:bg-slate-900/50">
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Advertisement</span>
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Advertisement Slot (Responsive Footer Banner)</p>
+                </div>
+            </aside>
+
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 2: ABOUT US (ADSENSE COMPLIANCE PAGE)                        -->
+        <!-- ================================================================= -->
+        <div id="view-about" class="view-section hidden">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm max-w-4xl mx-auto space-y-6">
+                <button onclick="switchView('home')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">← Back to Simulator &amp; Guides</button>
+                <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">About FinPlay Strategy Hub</h1>
+                <div class="space-y-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p>
+                        <strong>FinPlay Strategy Hub</strong> is an independent digital education and interactive simulation platform dedicated to exploring the mechanics of virtual economies, tycoon games, and financial literacy simulators.
+                    </p>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white pt-2">Our Mission</h2>
+                    <p>
+                        Video games and interactive simulations are among the most effective tools for teaching complex economic concepts—such as capital allocation, compound growth, diversification, and risk management. Our mission is to build free, accessible browser simulations alongside well-researched editorial guides that help players think critically about resource systems both inside games and in everyday financial literacy.
+                    </p>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white pt-2">Editorial Integrity &amp; Consumer Safety</h2>
+                    <p>
+                        We maintain strict editorial independence and adhere to responsible digital publishing standards. FinPlay Strategy Hub does not promote gambling, real-money betting, or deceptive "get-rich-quick" applications. All simulators on this website utilize 100% virtual, non-redeemable points and currency solely for educational modeling and entertainment.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 3: PRIVACY POLICY (ADSENSE & DART COOKIE COMPLIANT)          -->
+        <!-- ================================================================= -->
+        <div id="view-privacy" class="view-section hidden">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm max-w-4xl mx-auto space-y-6">
+                <button onclick="switchView('home')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">← Back to Simulator &amp; Guides</button>
+                <div>
+                    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Privacy Policy</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Last Updated: December 2026</p>
+                </div>
+                <div class="space-y-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p>
+                        At <strong>FinPlay Strategy Hub</strong>, accessible from our web domain, the privacy of our visitors is a top priority. This Privacy Policy document outlines the types of information that are collected and recorded by FinPlay Strategy Hub and how we utilize it.
+                    </p>
+
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">1. Log Files &amp; Local Storage</h2>
+                    <p>
+                        FinPlay Strategy Hub follows a standard procedure of using log files and browser local storage. Game progress for the Startup Tycoon Simulator and display preferences (such as Light/Dark theme selection) are stored locally within your browser and are not transmitted to external databases. Standard hosting log files may record internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date/time stamps, and referring pages for security and aggregate analytics.
+                    </p>
+
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">2. Cookies and Web Beacons</h2>
+                    <p>
+                        Like most modern websites, FinPlay Strategy Hub uses cookies to store information including visitors' preferences and the pages on the website that the visitor accessed or visited. This information is used to optimize the users' experience by customizing our web page content based on visitors' browser type and other information.
+                    </p>
+
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">3. Google AdSense &amp; DoubleClick DART Cookie</h2>
+                    <p>
+                        Google is a third-party vendor on our site. It also uses cookies, known as <strong>DART cookies</strong>, to serve ads to our site visitors based upon their visit to our website and other sites on the internet. However, visitors may choose to decline the use of DART cookies by visiting the Google Ad and Content Network Privacy Policy at the following URL: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer" class="text-emerald-600 dark:text-emerald-400 underline">https://policies.google.com/technologies/ads</a>.
+                    </p>
+
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">4. Third-Party Advertising Partners</h2>
+                    <p>
+                        Third-party ad servers or ad networks use technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on FinPlay Strategy Hub, which are sent directly to users' browsers. They automatically receive your IP address when this occurs. These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit. Note that FinPlay Strategy Hub has no access to or control over these cookies that are used by third-party advertisers.
+                    </p>
+
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">5. GDPR &amp; CCPA Privacy Rights</h2>
+                    <p>
+                        You can choose to disable cookies through your individual browser options. Under GDPR and CCPA regulations, users have the right to request access to, correction of, or deletion of personal data collected via direct contact inquiries. For any privacy-related questions, please reach out via our Contact page.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 4: TERMS & DISCLAIMER (ADSENSE COMPLIANCE PAGE)              -->
+        <!-- ================================================================= -->
+        <div id="view-terms" class="view-section hidden">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm max-w-4xl mx-auto space-y-6">
+                <button onclick="switchView('home')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">← Back to Simulator &amp; Guides</button>
+                <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Terms &amp; Conditions / Educational Disclaimer</h1>
+                <div class="space-y-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 font-medium">
+                        <strong>Important Virtual Currency Disclaimer:</strong> All currency symbols (including ₹), balances, profits, and losses displayed inside the Startup Tycoon Simulator or any guides on FinPlay Strategy Hub are 100% fictional and virtual. No real money is wagered, deposited, won, or paid out on this website.
+                    </div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">1. Educational &amp; Entertainment Purpose Only</h2>
+                    <p>
+                        The articles, simulators, and game strategy frameworks provided on FinPlay Strategy Hub are intended strictly for educational, analytical, and entertainment purposes. Nothing on this website constitutes professional financial, investment, legal, or tax advice.
+                    </p>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">2. Intellectual Property</h2>
+                    <p>
+                        Unless otherwise stated, FinPlay Strategy Hub owns the intellectual property rights for all original editorial text, simulator logic, and layout materials on this website. You may access and use these resources for personal, non-commercial educational learning.
+                    </p>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">3. Limitation of Liability</h2>
+                    <p>
+                        While we strive to provide accurate, up-to-date educational content regarding simulation games and digital consumer safety, FinPlay Strategy Hub makes no warranties regarding completeness or reliability and shall not be held liable for any losses or damages arising from the use of third-party external websites mentioned in editorial reviews.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 5: CONTACT US (INTERACTIVE FORM)                             -->
+        <!-- ================================================================= -->
+        <div id="view-contact" class="view-section hidden">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm max-w-3xl mx-auto space-y-6">
+                <button onclick="switchView('home')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">← Back to Simulator &amp; Guides</button>
+                <div>
+                    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Contact Editorial &amp; Support Team</h1>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Have feedback on our Startup Tycoon simulator, a game guide suggestion, or a privacy inquiry? Reach out below.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <div>
+                        <span class="font-bold text-slate-900 dark:text-white block">Editorial &amp; General Inquiries</span>
+                        <span class="text-emerald-600 dark:text-emerald-400 font-mono">editorial@finplaystrategy.example</span>
+                    </div>
+                    <div>
+                        <span class="font-bold text-slate-900 dark:text-white block">Response Time</span>
+                        <span class="text-slate-600 dark:text-slate-400">Within 24–48 business hours</span>
+                    </div>
+                </div>
+
+                <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="contact-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Your Name</label>
+                            <input type="text" id="contact-name" required="" placeholder="Aarav Sharma" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label for="contact-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
+                            <input type="email" id="contact-email" required="" placeholder="aarav@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="contact-topic" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Subject</label>
+                        <select id="contact-topic" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Simulator Feedback">Simulator Feedback &amp; Mechanics</option>
+                            <option value="Guide Suggestion">Strategy Guide Suggestion</option>
+                            <option value="Privacy / Compliance">Privacy Policy &amp; Compliance Inquiry</option>
+                            <option value="Other">General Question</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="contact-message" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Message</label>
+                        <textarea id="contact-message" rows="4" required="" placeholder="Write your message here..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl text-sm shadow-sm transition-colors">
+                        Send Message
+                    </button>
+                </form>
+
+                <!-- Custom Toast Notification Box (No alert()) -->
+                <div id="contact-feedback" class="hidden p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-sm font-medium">
+                    Thank you! Your message has been recorded by our editorial desk. We will respond shortly.
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer with Policy Links (Mandatory for AdSense Review) -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-200 dark:border-slate-800">
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-sm">F</div>
+                        <span class="font-bold text-base text-slate-900 dark:text-white">FinPlay Strategy Hub</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Educational game mechanics, virtual economy simulators, and financial literacy strategy guides. Built for learners and simulation enthusiasts.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Quick Navigation</h4>
+                    <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+                        <li><button onclick="switchView('home')" class="hover:text-emerald-600 dark:hover:text-emerald-400">Startup Tycoon Simulator</button></li>
+                        <li><button onclick="scrollToSection('guides-section')" class="hover:text-emerald-600 dark:hover:text-emerald-400">Virtual Economy Strategy Guides</button></li>
+                        <li><button onclick="downloadSourceCode()" class="hover:text-emerald-600 dark:hover:text-emerald-400">Download Single-File HTML</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Legal &amp; AdSense Compliance</h4>
+                    <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+                        <li><button onclick="switchView('about')" class="hover:text-emerald-600 dark:hover:text-emerald-400">About Us</button></li>
+                        <li><button onclick="switchView('privacy')" class="hover:text-emerald-600 dark:hover:text-emerald-400">Privacy Policy (DART Cookie Disclosure)</button></li>
+                        <li><button onclick="switchView('terms')" class="hover:text-emerald-600 dark:hover:text-emerald-400">Terms &amp; Virtual Currency Disclaimer</button></li>
+                        <li><button onclick="switchView('contact')" class="hover:text-emerald-600 dark:hover:text-emerald-400">Contact Us</button></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-3">
+                <p>© 2026 FinPlay Strategy Hub. All rights reserved.</p>
+                <p class="text-center sm:text-right">Educational simulation only • No real-money gambling or wagering.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC (SIMULATOR ENGINE, THEME, NAVIGATION & HTML EXPORT) -->
+    <!-- ===================================================================== -->
+    <script>
+        // -------------------------------------------------------------------
+        // 1. THEME MANAGEMENT (LIGHT / DARK MODE)
+        // -------------------------------------------------------------------
+        const htmlEl = document.documentElement;
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const iconLight = document.getElementById('theme-icon-light');
+        const iconDark = document.getElementById('theme-icon-dark');
+
+        function applyTheme(isDark) {
+            if (isDark) {
+                htmlEl.classList.add('dark');
+                iconLight.classList.remove('hidden');
+                iconDark.classList.add('hidden');
+            } else {
+                htmlEl.classList.remove('dark');
+                iconLight.classList.add('hidden');
+                iconDark.classList.remove('hidden');
+            }
+        }
+
+        // Initialize theme from localStorage or system preference
+        const savedTheme = localStorage.getItem('finplay_theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(savedTheme === 'dark' || (!savedTheme && prefersDark));
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isCurrentlyDark = htmlEl.classList.contains('dark');
+            const nextDark = !isCurrentlyDark;
+            applyTheme(nextDark);
+            localStorage.setItem('finplay_theme', nextDark ? 'dark' : 'light');
+        });
+
+        // -------------------------------------------------------------------
+        // 2. SINGLE-PAGE NAVIGATION & POLICY VIEWS
+        // -------------------------------------------------------------------
+        function switchView(viewName) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            // Show selected view
+            const target = document.getElementById('view-' + viewName);
+            if (target) {
+                target.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function scrollToSection(sectionId) {
+            switchView('home');
+            setTimeout(() => {
+                const el = document.getElementById(sectionId);
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }, 60);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+        document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+
+        // Contact Form Handler (No browser alert)
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const feedback = document.getElementById('contact-feedback');
+            feedback.classList.remove('hidden');
+            e.target.reset();
+            setTimeout(() => {
+                feedback.classList.add('hidden');
+            }, 6000);
+        }
+
+        // -------------------------------------------------------------------
+        // 3. STARTUP TYCOON MINI-GAME ENGINE
+        // -------------------------------------------------------------------
+        const STRATEGY_TIPS = [
+            "Liquidity Rule: Never deploy 100% of your capital on Day 1. Keeping at least 20% cash reserve lets you buy assets during market dips or absorb unexpected operational costs.",
+            "Payback Period Principle: Skill Freelancing offers the fastest initial return on virtual capital. Use early freelance profits to fund scalable assets like Content Blogs.",
+            "Compounding & Reinvestment: Notice how reinvesting daily yields into additional units accelerates your net worth curve dramatically after Day 15.",
+            "Risk-Adjusted Return: Micro-SaaS carries high upfront cost and moderate volatility, but its recurring daily yield outpaces linear income in late-game stages.",
+            "Diversification Shield: Holding at least 3 different digital asset classes prevents a single sector downturn from wiping out your daily cashflow."
+        ];
+
+        const INITIAL_STATE = () => ({
+            day: 1,
+            maxDays: 30,
+            cash: 10000,
+            gameOver: false,
+            assets: [
+                {
+                    id: 'freelance',
+                    name: 'Skill Freelancing',
+                    tag: 'Low Risk &bull; Steady',
+                    tagColor: 'emerald',
+                    cost: 1500,
+                    baseYield: 240,
+                    volatility: 0.10,
+                    owned: 0,
+                    desc: 'Reliable active service income with rapid payback.'
+                },
+                {
+                    id: 'blog',
+                    name: 'Niche Content Blog',
+                    tag: 'Low-Med Risk &bull; Ad Yield',
+                    tagColor: 'sky',
+                    cost: 2500,
+                    baseYield: 420,
+                    volatility: 0.20,
+                    owned: 0,
+                    desc: 'Evergreen traffic monetization that scales steadily.'
+                },
+                {
+                    id: 'ecom',
+                    name: 'E-Commerce Store',
+                    tag: 'Med-High Risk &bull; High Margin',
+                    tagColor: 'amber',
+                    cost: 4000,
+                    baseYield: 760,
+                    volatility: 0.45,
+                    owned: 0,
+                    desc: 'Strong profit bursts, sensitive to supply & ad swings.'
+                },
+                {
+                    id: 'saas',
+                    name: 'Micro-SaaS App',
+                    tag: 'High CapEx &bull; Recurring',
+                    tagColor: 'indigo',
+                    cost: 6000,
+                    baseYield: 1250,
+                    volatility: 0.30,
+                    owned: 0,
+                    desc: 'High build cost, powerful recurring subscription yield.'
+                }
+            ]
+        });
+
+        let gameState = INITIAL_STATE();
+
+        function formatINR(num) {
+            return '₹' + Math.round(num).toLocaleString('en-IN');
+        }
+
+        function calculateEstDailyYield() {
+            return gameState.assets.reduce((sum, item) => sum + (item.owned * item.baseYield), 0);
+        }
+
+        function calculateNetWorth() {
+            const assetValue = gameState.assets.reduce((sum, item) => sum + (item.owned * item.cost * 0.85), 0);
+            return gameState.cash + assetValue;
+        }
+
+        function addLogEntry(text, type = 'neutral') {
+            const logEl = document.getElementById('game-log');
+            const entry = document.createElement('div');
+            let borderClass = 'border-slate-200 dark:border-slate-800';
+            if (type === 'positive') borderClass = 'border-emerald-300 dark:border-emerald-800/80 bg-emerald-50/40 dark:bg-emerald-950/20';
+            if (type === 'warning') borderClass = 'border-amber-300 dark:border-amber-800/80 bg-amber-50/40 dark:bg-amber-950/20';
+
+            entry.className = `p-2.5 rounded-lg bg-white dark:bg-slate-900 border ${borderClass} text-slate-600 dark:text-slate-300 transition-all`;
+            entry.innerHTML = text;
+            logEl.prepend(entry);
+        }
+
+        function renderGameUI() {
+            document.getElementById('stat-cash').textContent = formatINR(gameState.cash);
+            document.getElementById('stat-yield').textContent = '+' + formatINR(calculateEstDailyYield()) + ' / day';
+            document.getElementById('stat-day').textContent = `Day ${gameState.day} / ${gameState.maxDays}`;
+            document.getElementById('stat-networth').textContent = formatINR(calculateNetWorth());
+
+            const container = document.getElementById('assets-container');
+            container.innerHTML = '';
+
+            gameState.assets.forEach(asset => {
+                const canAfford = gameState.cash >= asset.cost && !gameState.gameOver;
+                const badgeStyles = {
+                    emerald: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+                    sky: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300',
+                    amber: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+                    indigo: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300'
+                }[asset.tagColor];
+
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-3';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${badgeStyles}">${asset.tag}</span>
+                            <span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">Owned: ${asset.owned}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 dark:text-white text-sm">${asset.name}</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${asset.desc}</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+                        <div class="text-xs">
+                            <span class="text-slate-400 block">Est. Yield</span>
+                            <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">+${formatINR(asset.baseYield)}/d</span>
+                        </div>
+                        <button onclick="investAsset('${asset.id}')" ${canAfford ? '' : 'disabled'}
+                            class="px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${canAfford
+                                ? 'bg-slate-900 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white cursor-pointer shadow-sm'
+                                : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed'}">
+                            Invest ${formatINR(asset.cost)}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Update Strategy Tip based on progress
+            const tipIdx = Math.min(STRATEGY_TIPS.length - 1, Math.floor((gameState.day - 1) / 6));
+            document.getElementById('strategy-tip-text').textContent = STRATEGY_TIPS[tipIdx];
+        }
+
+        function investAsset(assetId) {
+            if (gameState.gameOver) return;
+            const asset = gameState.assets.find(a => a.id === assetId);
+            if (!asset || gameState.cash < asset.cost) return;
+
+            gameState.cash -= asset.cost;
+            asset.owned += 1;
+            // Slight scaling cost (inflation mechanic common in tycoon games)
+            const prevCost = asset.cost;
+            asset.cost = Math.round(asset.cost * 1.08);
+
+            addLogEntry(`<strong>Day ${gameState.day}:</strong> Invested ${formatINR(prevCost)} in <em>${asset.name}</em> (Total owned: ${asset.owned}).`, 'positive');
+            renderGameUI();
+        }
+
+        function advanceDay() {
+            if (gameState.gameOver) return;
+
+            // Market Event Roll
+            const roll = Math.random();
+            let marketMultiplier = 1.0;
+            let moodLabel = 'Stable Market';
+            let moodClass = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+            let eventNote = '';
+
+            if (roll > 0.80) {
+                marketMultiplier = 1.35;
+                moodLabel = 'Bull Surge (+35%)';
+                moodClass = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300';
+                eventNote = ' &mdash; <em>High digital demand boosted yields by +35%!</em>';
+            } else if (roll < 0.22) {
+                marketMultiplier = 0.65;
+                moodLabel = 'Market Dip (-35%)';
+                moodClass = 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300';
+                eventNote = ' &mdash; <em>Algorithm &amp; ad-rate dip reduced yields by -35%.</em>';
+            }
+
+            const moodEl = document.getElementById('market-mood');
+            moodEl.textContent = moodLabel;
+            moodEl.className = `px-2 py-0.5 rounded text-[10px] ${moodClass}`;
+
+            // Calculate actual revenue with asset-specific variance
+            let dailyRevenue = 0;
+            gameState.assets.forEach(asset => {
+                if (asset.owned > 0) {
+                    const variance = 1 + ((Math.random() * 2 - 1) * asset.volatility);
+                    dailyRevenue += asset.owned * asset.baseYield * variance * marketMultiplier;
+                }
+            });
+
+            dailyRevenue = Math.round(dailyRevenue);
+            gameState.cash += dailyRevenue;
+            gameState.day += 1;
+
+            if (dailyRevenue > 0) {
+                addLogEntry(
+                    `<strong>Day ${gameState.day}:</strong> Collected <strong>+${formatINR(dailyRevenue)}</strong> in virtual revenue${eventNote}`,
+                    marketMultiplier < 1 ? 'warning' : 'positive'
+                );
+            } else {
+                addLogEntry(`<strong>Day ${gameState.day}:</strong> ₹0 revenue earned. Invest your seed capital in an asset to start generating cashflow!`, 'warning');
+            }
+
+            // Check 30-day completion
+            if (gameState.day >= gameState.maxDays) {
+                gameState.day = gameState.maxDays;
+                gameState.gameOver = true;
+                const nextBtn = document.getElementById('next-day-btn');
+                nextBtn.disabled = true;
+                nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                nextBtn.classList.remove('btn-glow');
+
+                const finalNW = calculateNetWorth();
+                const banner = document.getElementById('game-over-banner');
+                banner.classList.remove('hidden');
+
+                let rank = 'Apprentice Operator';
+                if (finalNW >= 45000) rank = 'Master Venture Architect';
+                else if (finalNW >= 25000) rank = 'Growth Portfolio Strategist';
+                else if (finalNW >= 14000) rank = 'Profitable Bootstrapper';
+
+                document.getElementById('final-rank-title').textContent = `Rank: ${rank} (${formatINR(finalNW)})`;
+                document.getElementById('final-summary-text').textContent =
+                    `You finished Day 30 with ${formatINR(gameState.cash)} liquid cash and an estimated net worth of ${formatINR(finalNW)}.`;
+            }
+
+            renderGameUI();
+        }
+
+        function resetGame() {
+            gameState = INITIAL_STATE();
+            const nextBtn = document.getElementById('next-day-btn');
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            nextBtn.classList.add('btn-glow');
+
+            document.getElementById('game-over-banner').classList.add('hidden');
+            document.getElementById('game-log').innerHTML = `
+                <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
+                    <strong>Day 1:</strong> Fresh simulation started with ₹10,000 virtual capital. Allocate your investments wisely!
+                </div>
+            `;
+            renderGameUI();
+        }
+
+        // -------------------------------------------------------------------
+        // 4. ONE-CLICK DOWNLOAD INDEX.HTML FOR NETLIFY DEPLOYMENT
+        // -------------------------------------------------------------------
+        function downloadSourceCode() {
+            try {
+                // Capture clean full HTML document string
+                const docClone = document.documentElement.cloneNode(true);
+                const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'index.html';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error('Download failed:', err);
+            }
+        }
+
+        // Initialize Simulator on Window Load
+        window.onload = function() {
+            renderGameUI();
+        };
+    </script>
+
+</body></html>
